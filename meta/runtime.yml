@@ -1,0 +1,7 @@
+---
+# Collections that must be installed for this collection to work
+dependencies:
+  - community.general
+
+# Minimum version of Ansible required
+requires_ansible: ">=2.10"
