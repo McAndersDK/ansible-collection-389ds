@@ -19,3 +19,19 @@ repository: https://github.com/lvps/collection-lvps-ldap-389ds
 documentation: https://github.com/lvps/collection-lvps-ldap-389ds
 homepage: https://github.com/lvps/collection-lvps-ldap-389ds
 issues: https://github.com/lvps/collection-lvps-ldap-389ds/issues
+
+build_ignore:
+  - roles/server/.ansible-lint
+  - roles/server/.yamllint
+  - roles/server/.gitignore
+  - roles/server/.github
+  - roles/server/molecule
+  - roles/server/constraint.txt
+  - roles/server/requirements.txt
+  - roles/server/requirements.yml
+  - roles/replication/.ansible-lint
+  - roles/replication/.yamllint
+  - roles/replication/.gitignore
+  - roles/replication/.github
+  - roles/replication/constraint.txt
+  - roles/replication/requirements.txt
