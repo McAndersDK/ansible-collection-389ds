@@ -1,4 +1,4 @@
 ---
-- name: Run ldap-389ds-replication role
+- name: Run replication role
   ansible.builtin.include_role:
-    name: lvps.ldap_389ds.ldap-389ds-replication
+    name: lvps.ldap_389ds.replication
