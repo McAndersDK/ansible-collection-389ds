@@ -1,0 +1,66 @@
+# Molecule managed
+
+{% if item.registry is defined %}
+FROM {{ item.registry.url }}/{{ item.image }}
+{% else %}
+FROM {{ item.image }}
+{% endif %}
+
+{% if item.env is defined %}
+{% for var, value in item.env.items() %}
+{% if value %}
+ENV {{ var }} {{ value }}
+{% endif %}
+{% endfor %}
+{% endif %}
+
+{% if item.ca_import is defined %}
+# Inject custom CA certificate before features are installed
+COPY ca/ {{ item.ca_import.ca_location }}
+RUN {{ item.ca_import.update_cmd }}
+# Python request module
+ENV REQUESTS_CA_BUNDLE={{ item.ca_import.ca_bundle }}
+# PIP
+ENV PIP_CERT={{ item.ca_import.ca_bundle }}
+# Curl
+ENV CURL_CA_BUNDLE={{ item.ca_import.ca_bundle }}
+# OpenSSL
+ENV SSL_CERT_FILE={{ item.ca_import.ca_bundle }}
+# Nodejs
+ENV NODE_USE_SYSTEM_CA=1
+ENV NODE_USE_ENV_PROXY=1
+{% endif %}
+
+RUN if [ $(command -v apt-get) ]; then apt-get update && apt-get install -y {{ item.pre_build_packages | join(' ') }} && apt-get clean; \
+    elif [ $(command -v dnf) ]; then dnf makecache && dnf --assumeyes install {{ item.pre_build_packages | join(' ') }} && dnf clean all; \
+    elif [ $(command -v yum) ]; then yum makecache fast && yum install -y {{ item.pre_build_packages | join(' ') }} && sed -i 's/plugins=0/plugins=1/g' /etc/yum.conf && yum clean all; \
+    elif [ $(command -v zypper) ]; then zypper refresh && zypper install -y {{ item.pre_build_packages | join(' ') }} && zypper clean -a; \
+    elif [ $(command -v apk) ]; then apk update && apk add --no-cache {{ item.pre_build_packages | join(' ') }}; \
+    elif [ $(command -v xbps-install) ]; then xbps-install -Syu && xbps-install -y {{ item.pre_build_packages | join(' ') }} && xbps-remove -O; fi
+
+
+    
+RUN {{ item.pre_build_ssh_enable_cmd }}
+
+ARG USERNAME=molecule
+ARG USERID=1000
+ARG GROUPID=1000
+
+RUN mkdir -p /tmp && chmod 1777 /tmp
+
+# Detect the correct sudo group for this distro
+RUN if getent group wheel > /dev/null 2>&1; then SUDOGROUP=wheel; \
+    elif getent group sudo > /dev/null 2>&1; then SUDOGROUP=sudo; \
+    else groupadd sudo && SUDOGROUP=sudo; fi && \
+    groupadd --gid ${GROUPID} ${USERNAME} && \
+    useradd --comment "molecule account" --gid ${GROUPID} --uid ${USERID} -p ${USERNAME} -G ${SUDOGROUP} -s /usr/bin/bash -m ${USERNAME} && \
+    sed -i -e "s/^%${SUDOGROUP}\tALL=(ALL)\tALL/#&/" \
+           -e "s/^# %${SUDOGROUP}\tALL=(ALL)\tNOPASSWD: ALL/%${SUDOGROUP}\tALL=(ALL)\tNOPASSWD: ALL/" \
+           -e "s/^%${SUDOGROUP} ALL=(ALL:ALL) ALL/#&/" \
+           -e "s/^# %${SUDOGROUP} ALL=(ALL:ALL) NOPASSWD: ALL/%${SUDOGROUP} ALL=(ALL:ALL) NOPASSWD: ALL/" \
+           /etc/sudoers
+
+
+VOLUME ["/sys/fs/cgroup", "/run"]
+CMD ["/sbin/init"]
+USER ${USERNAME}

@@ -1,6 +1,8 @@
 [submodule "roles/ldap-389ds-server"]
 	path = roles/server
 	url = https://github.com/lvps/389ds-server.git
+	tag = v4.1.0
 [submodule "roles/ldap-389ds-replication"]
 	path = roles/replication
 	url = https://github.com/lvps/389ds-replication.git
+	tag = v1.1.3

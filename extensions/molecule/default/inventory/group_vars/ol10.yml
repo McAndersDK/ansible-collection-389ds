@@ -1,0 +1,7 @@
+---
+python_package: python3
+python_devel_package: python3-devel
+install_epel: false
+ssh_packages: openssh-server openssh-clients
+ssh_service: sshd
+ssh_enable_cmd: systemctl enable sshd

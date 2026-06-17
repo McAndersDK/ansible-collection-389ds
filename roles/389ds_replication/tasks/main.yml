@@ -1,4 +1,0 @@
----
-- name: Run replication role
-  ansible.builtin.include_role:
-    name: lvps.ldap_389ds.replication

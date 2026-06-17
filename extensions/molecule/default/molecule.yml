@@ -1,0 +1,108 @@
+---
+dependency:
+  name: galaxy
+driver:
+  name: docker
+ansible:
+  env:
+    ANSIBLE_VERBOSITY: 0
+    http_proxy: "${http_proxy}"
+    https_proxy: "${https_proxy}"
+    no_proxy: "${no_proxy}"
+platforms:
+  - name: OL8-Default
+    image: oraclelinux:8
+    pre_build_packages:
+      - python3
+      - python3-dnf
+      - sudo
+      - bash
+      - iproute
+      - policycoreutils-python-utils
+      - openssh-server
+      - openssh-clients
+    pre_build_ssh_enable_cmd: systemctl enable sshd
+    command: /sbin/init
+    capabilities:
+      - SYS_ADMIN
+    tmpfs:
+      - /run
+      - /tmp
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:ro
+    env:
+      http_proxy: "${http_proxy}"
+      https_proxy: "${https_proxy}"
+      no_proxy: "${no_proxy}"
+    ca_import:
+      ca_location: /etc/pki/ca-trust/source/anchors/
+      update_cmd: update-ca-trust extract
+      ca_bundle: /etc/pki/ca-trust/extracted/openssl/ca-bundle.trust.crt
+  # - name: OL9-Default
+  #   image: oraclelinux:9
+  #   groups:
+  #     - ol9
+  #   pre_build_packages:
+  #     - python3
+  #     - python3-dnf
+  #     - python3-requests
+  #     - sudo
+  #     - bash
+  #     - iproute
+  #     - policycoreutils-python-utils
+  #     - openssh-server
+  #     - openssh-clients
+  #   pre_build_ssh_enable_cmd: systemctl enable sshd
+  #   command: /sbin/init
+  #   capabilities:
+  #     - SYS_ADMIN
+  #   volumes:
+  #     - /sys/fs/cgroup:/sys/fs/cgroup:ro
+  #   tmpfs:
+  #     - /run
+  #   env:
+  #     http_proxy: "${http_proxy}"
+  #     https_proxy: "${https_proxy}"
+  #     no_proxy: "${no_proxy}"
+  #   ca_import:
+  #     ca_location: /etc/pki/ca-trust/source/anchors/
+  #     update_cmd: update-ca-trust extract
+  #     ca_bundle: /etc/pki/ca-trust/extracted/openssl/ca-bundle.trust.crt
+  # - name: OL10-Default
+  #   image: oraclelinux:10
+  #   pre_build_packages:
+  #     - python3
+  #     - python3-libdnf
+  #     - sudo
+  #     - bash
+  #     - iproute
+  #     - policycoreutils-python-utils
+  #     - openssh-server
+  #     - openssh-clients
+  #   pre_build_ssh_enable_cmd: systemctl enable sshd
+  #   command: /sbin/init
+  #   capabilities:
+  #     - SYS_ADMIN
+  #   volumes:
+  #     - /sys/fs/cgroup:/sys/fs/cgroup:ro
+  #   tmpfs:
+  #     - /run
+  #     - /tmp
+  #   env:
+  #     http_proxy: "${http_proxy}"
+  #     https_proxy: "${https_proxy}"
+  #     no_proxy: "${no_proxy}"
+  #   ca_import:
+  #     ca_location: /etc/pki/ca-trust/source/anchors/
+  #     update_cmd: update-ca-trust extract
+  #     ca_bundle: /etc/pki/ca-trust/extracted/openssl/ca-bundle.trust.crt
+provisioner:
+  name: ansible
+  env:
+    ANSIBLE_REMOTE_TEMP: /tmp
+    ANSIBLE_LOCAL_TEMP: /tmp
+  inventory:
+    links:
+      group_vars: inventory/group_vars/
+verifier:
+  name: testinfra

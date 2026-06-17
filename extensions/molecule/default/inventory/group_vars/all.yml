@@ -1,0 +1,4 @@
+---
+# Minimum default configuration
+dirsrv_rootdn_password: "P455W0RD"
+dirsrv_listen_host: 0.0.0.0

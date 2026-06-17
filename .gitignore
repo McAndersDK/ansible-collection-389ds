@@ -31,3 +31,6 @@ ansible.log
 # OS
 .DS_Store
 Thumbs.db
+extensions/molecule/default/ca/*.crt
+.devcontainer/ca/ca.crt
+389ds-replication.code-workspace

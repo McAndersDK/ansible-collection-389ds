@@ -1,0 +1,34 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  environment:
+    http_proxy: "{{ lookup('env', 'http_proxy') }}"
+    https_proxy: "{{ lookup('env', 'https_proxy') }}"
+    no_proxy: "{{ lookup('env', 'no_proxy') }}"
+
+  roles:
+    - role: lvps.ldap_389ds.server
+
+  tasks:
+    - name: Ensure we can access the server, for testing
+      community.general.ldap_entry:
+        server_uri: "ldap://localhost"
+        bind_dn: "{{ dirsrv_rootdn }}"
+        bind_pw: "{{ dirsrv_rootdn_password }}"
+        dn: "cn=config"
+        objectClass: "top"
+        start_tls: "{{ dirsrv_tls_enabled }}"
+        validate_certs: "{{ dirsrv_tls_certificate_trusted }}"
+        state: present
+
+    - name: Ensure self-signed certificate has been created
+      ansible.builtin.shell:
+        cmd: >
+          set -o pipefail && \
+            grep -rhsc 'CN=ssca.389ds.example.com,O=testing' /etc/dirsrv/slapd-{{ dirsrv_serverid }}/ | sort -r | uniq | head -n 1
+        executable: /bin/bash
+      register: dirsrv_selfsigned_cert_test
+      failed_when: "dirsrv_selfsigned_cert_test.stdout | int == 0"
+      changed_when: false
+      when: not dirsrv_legacy

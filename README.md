@@ -4,8 +4,8 @@ Ansible collection for 389 Directory Server (LDAP) installation and replication.
 
 This collection packages two roles:
 
-- **ldap-389ds-server**: Install and configure 389DS LDAP server
-- **ldap-389ds-replication**: Configure replication between 389DS instances
+- **ldap-389ds.server**: Install and configure 389DS LDAP server
+- **ldap-389ds.replication**: Configure replication between 389DS instances
 
 ## Installation
 
@@ -19,7 +19,7 @@ Or install from source:
 git clone --recursive https://github.com/lvps/collection-lvps-ldap-389ds.git
 cd collection-lvps-ldap-389ds
 ansible-galaxy collection build
-ansible-galaxy collection install lvps-ldap_389ds-*.tar.gz
+ansible-galaxy collection install lvps.ldap_389ds-*.tar.gz
 ```
 
 ## Usage
@@ -29,7 +29,7 @@ ansible-galaxy collection install lvps-ldap_389ds-*.tar.gz
 ```yaml
 - hosts: ldap_servers
   roles:
-    - lvps.ldap_389ds.ldap-389ds-server
+    - lvps.ldap_389ds.server
 ```
 
 ### Configure Replication
@@ -37,16 +37,16 @@ ansible-galaxy collection install lvps-ldap_389ds-*.tar.gz
 ```yaml
 - hosts: ldap_servers
   roles:
-    - lvps.ldap_389ds.ldap-389ds-replication
+    - lvps.ldap_389ds.replication
 ```
 
 ## Roles
 
-### ldap-389ds-server
+### ldap-389ds.server
 
 Installs the 389DS server on the target machine(s). See [389ds-server documentation](https://github.com/lvps/389ds-server) for details.
 
-### ldap-389ds-replication
+### ldap-389ds.replication
 
 Configures replication between 389DS server instances. See [389ds-replication documentation](https://github.com/lvps/389ds-replication) for details.
 

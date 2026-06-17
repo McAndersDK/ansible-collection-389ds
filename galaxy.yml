@@ -1,6 +1,11 @@
 ---
 namespace: lvps
+# We need to use a different name than the collection name because of Ansible Galaxy's naming rules.
+# Cant start with a number, so we use "ldap_389ds" instead of "389ds".
 name: ldap_389ds
+# This version use:
+# 389ds-server: v4.1.0
+# 389ds-replication: v1.1.3
 version: 1.0.0
 readme: README.md
 authors:

@@ -1,0 +1,26 @@
+{
+  "name": "389ds Collection Dev",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "moby": false
+    }
+  },
+  "postCreateCommand": "pip3 install -r .devcontainer/requirements.txt",
+  "remoteEnv": {
+    "ANSIBLE_COLLECTIONS_PATH": "/home/vscode/.ansible/collections:/usr/share/ansible/collections"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "redhat.ansible",
+        "ms-python.python"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/usr/local/bin/python"
+      }
+    }
+  }
+}
